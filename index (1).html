@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orchard Coffee — Waynesville, NC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --espresso:    #1a0f0a;
+    --dark-roast:  #2d1a10;
+    --medium-roast:#4a2c1a;
+    --caramel:     #8b5e3c;
+    --latte:       #c4956a;
+    --sand:        #e8d5b7;
+    --parchment:   #f5ead6;
+    --oat:         #faf4ec;
+    --cream:       #fdf8f1;
+    --gold:        #b8894e;
+    --gold-light:  #d4a96a;
+    --text-dark:   #2d1a10;
+    --text-mid:    #6b4226;
+    --transition:  cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Jost',sans-serif; background:var(--cream); color:var(--text-dark); overflow-x:hidden; cursor:none; }
+
+  /* CURSOR */
+  .cursor { position:fixed; width:8px; height:8px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:9999; mix-blend-mode:multiply; transition:transform 0.1s; }
+  .cursor-follower { position:fixed; width:36px; height:36px; border:1px solid var(--gold); border-radius:50%; pointer-events:none; z-index:9998; opacity:0.5; transition:left 0.2s var(--transition),top 0.2s var(--transition); }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:26px 60px; display:flex; align-items:center; justify-content:space-between; transition:all 0.5s var(--transition); }
+  nav.scrolled { background:rgba(26,15,10,0.95); backdrop-filter:blur(18px); padding:15px 60px; border-bottom:1px solid rgba(212,169,106,0.18); }
+  .nav-logo { font-family:'Playfair Display',serif; font-size:1.45rem; font-weight:600; color:var(--gold-light); text-decoration:none; letter-spacing:0.04em; }
+  .nav-logo span { font-style:italic; font-weight:400; }
+  .nav-links { display:flex; gap:38px; list-style:none; }
+  .nav-links a { font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:#f0e6d3; text-decoration:none; position:relative; transition:color 0.3s; font-weight:300; }
+  .nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:var(--gold-light); transition:width 0.4s var(--transition); }
+  .nav-links a:hover { color:var(--gold-light); }
+  .nav-links a:hover::after { width:100%; }
+  .nav-cta { font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--espresso); background:var(--gold-light); padding:10px 24px; text-decoration:none; font-weight:500; transition:all 0.3s; }
+  .nav-cta:hover { background:var(--sand); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+  .hamburger span { width:24px; height:1px; background:#f0e6d3; }
+  .mobile-nav { display:none; position:fixed; inset:0; background:rgba(26,15,10,0.97); backdrop-filter:blur(20px); z-index:200; flex-direction:column; align-items:center; justify-content:center; gap:34px; }
+  .mobile-nav.open { display:flex; }
+  .mobile-nav a { font-family:'Playfair Display',serif; font-size:2.3rem; font-style:italic; color:#f0e6d3; text-decoration:none; transition:color 0.3s; }
+  .mobile-nav a:hover { color:var(--gold-light); }
+  .mobile-nav-close { position:absolute; top:28px; right:28px; font-size:1.4rem; color:#8b5e3c; cursor:pointer; background:none; border:none; font-family:'Jost'; }
+
+  /* HERO — dark */
+  #hero { height:100vh; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .hero-bg { position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&auto=format&fit=crop&q=80') center/cover no-repeat; }
+  .hero-overlay { position:absolute; inset:0; background:rgba(12,6,3,0.70); }
+  .hero-content { position:relative; z-index:2; text-align:center; max-width:860px; padding:0 40px; }
+  .hero-eyebrow { font-size:0.67rem; letter-spacing:0.36em; text-transform:uppercase; color:var(--gold-light); margin-bottom:26px; opacity:0; animation:fadeUp 1s 0.3s var(--transition) forwards; }
+  .hero-title { font-family:'Playfair Display',serif; font-size:clamp(3rem,7.5vw,7rem); line-height:1.02; font-weight:400; color:#fdf8f1; margin-bottom:18px; opacity:0; animation:fadeUp 1s 0.5s var(--transition) forwards; }
+  .hero-title em { font-style:italic; color:var(--gold-light); }
+  .hero-subtitle { font-family:'Cormorant Garamond',serif; font-size:clamp(1rem,2vw,1.38rem); font-weight:300; font-style:italic; color:#d4a96a; margin-bottom:46px; opacity:0; animation:fadeUp 1s 0.7s var(--transition) forwards; }
+  .hero-actions { display:flex; gap:20px; justify-content:center; align-items:center; opacity:0; animation:fadeUp 1s 0.9s var(--transition) forwards; }
+  .btn-primary { display:inline-block; padding:15px 42px; background:var(--gold-light); color:var(--espresso); font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; text-decoration:none; font-weight:500; position:relative; overflow:hidden; transition:color 0.4s; }
+  .btn-primary::before { content:''; position:absolute; inset:0; background:var(--espresso); transform:translateX(-100%); transition:transform 0.4s var(--transition); }
+  .btn-primary:hover { color:var(--gold-light); }
+  .btn-primary:hover::before { transform:translateX(0); }
+  .btn-primary span { position:relative; z-index:1; }
+  .btn-ghost { display:inline-flex; align-items:center; gap:10px; color:#f0e6d3; font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; text-decoration:none; font-weight:300; transition:color 0.3s; }
+  .btn-ghost:hover { color:var(--gold-light); }
+  .btn-ghost svg { transition:transform 0.3s var(--transition); }
+  .btn-ghost:hover svg { transform:translateX(5px); }
+  .hero-scroll { position:absolute; bottom:38px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0; animation:fadeUp 1s 1.2s var(--transition) forwards; }
+  .hero-scroll span { font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#8b5e3c; }
+  .scroll-line { width:1px; height:48px; background:linear-gradient(to bottom,#8b5e3c,transparent); animation:scrollPulse 2s ease-in-out infinite; }
+
+  /* MARQUEE */
+  .marquee-wrap { background:var(--dark-roast); border-top:1px solid rgba(212,169,106,0.15); border-bottom:1px solid rgba(212,169,106,0.15); overflow:hidden; padding:15px 0; }
+  .marquee-track { display:flex; animation:marquee 28s linear infinite; width:max-content; }
+  .marquee-item { display:flex; align-items:center; gap:26px; padding:0 26px; font-size:0.67rem; letter-spacing:0.24em; text-transform:uppercase; color:#c4956a; white-space:nowrap; }
+  .marquee-dot { width:4px; height:4px; background:var(--gold-light); border-radius:50%; }
+
+  /* HELPERS */
+  .section-label { font-size:0.62rem; letter-spacing:0.34em; text-transform:uppercase; color:var(--gold); margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+  .section-label::before { content:''; width:26px; height:1px; background:var(--gold); display:block; }
+  .section-label.light { color:var(--gold-light); }
+  .section-label.light::before { background:var(--gold-light); }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,3.2vw,3.1rem); font-weight:400; line-height:1.16; margin-bottom:22px; color:var(--text-dark); }
+  .section-title em { font-style:italic; color:var(--gold); }
+  .section-title.on-dark { color:#fdf8f1; }
+  .section-title.on-dark em { color:var(--gold-light); }
+  .section-text { font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:300; line-height:1.82; margin-bottom:16px; color:var(--text-mid); }
+  .section-text.on-dark { color:#c4956a; }
+
+  /* ABOUT — light parchment */
+  #about { background:var(--parchment); padding:130px 60px; }
+  .about-inner { max-width:1250px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:86px; align-items:center; }
+  .about-visual { position:relative; height:590px; }
+  .about-img-main { position:absolute; width:76%; height:80%; right:0; top:0; overflow:hidden; border-radius:3px; box-shadow:0 28px 72px rgba(45,26,16,0.2); }
+  .about-img-main img { width:100%; height:100%; object-fit:cover; transition:transform 8s ease; display:block; }
+  .about-img-main:hover img { transform:scale(1.06); }
+  .about-img-accent { position:absolute; width:49%; height:45%; left:0; bottom:0; overflow:hidden; border-radius:3px; border:5px solid var(--parchment); box-shadow:0 18px 46px rgba(45,26,16,0.16); }
+  .about-img-accent img { width:100%; height:100%; object-fit:cover; display:block; }
+  .about-badge { position:absolute; top:50%; left:49%; transform:translate(-50%,-50%); width:94px; height:94px; background:var(--gold); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:3; animation:spin 22s linear infinite; box-shadow:0 0 0 6px var(--parchment); }
+  .about-badge-text { font-size:0.47rem; letter-spacing:0.17em; text-transform:uppercase; color:var(--espresso); font-weight:700; text-align:center; line-height:1.7; }
+  .about-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; margin-top:42px; padding-top:34px; border-top:1px solid rgba(139,94,60,0.2); }
+  .stat-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:600; color:var(--gold); line-height:1; }
+  .stat-label { font-size:0.66rem; letter-spacing:0.13em; text-transform:uppercase; color:var(--text-mid); margin-top:4px; }
+
+  /* MENU — dark roast */
+  #menu { background:var(--dark-roast); padding:130px 60px; }
+  .menu-header { text-align:center; max-width:560px; margin:0 auto 66px; }
+  .menu-tabs { display:flex; justify-content:center; margin-bottom:56px; border-bottom:1px solid rgba(212,169,106,0.18); flex-wrap:wrap; }
+  .menu-tab { padding:12px 30px; font-size:0.67rem; letter-spacing:0.2em; text-transform:uppercase; color:#6b4226; cursor:pointer; background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; font-family:'Jost',sans-serif; transition:color 0.3s; }
+  .menu-tab.active { color:var(--gold-light); border-bottom-color:var(--gold-light); }
+  .menu-tab:hover { color:var(--gold-light); }
+  .menu-panel { display:none; }
+  .menu-panel.active { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:1200px; margin:0 auto; }
+  .menu-card { background:rgba(255,255,255,0.04); border:1px solid rgba(212,169,106,0.1); overflow:hidden; transition:all 0.4s var(--transition); }
+  .menu-card:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,0.45); border-color:rgba(212,169,106,0.28); }
+  .menu-card-img { width:100%; height:188px; overflow:hidden; position:relative; }
+  .menu-card-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.7s var(--transition); display:block; }
+  .menu-card:hover .menu-card-img img { transform:scale(1.08); }
+  .menu-card-img-overlay { position:absolute; inset:0; background:linear-gradient(to bottom,transparent 55%,rgba(26,15,10,0.65)); }
+  .menu-card-body { padding:20px 22px 24px; }
+  .menu-card-name { font-family:'Playfair Display',serif; font-size:1.06rem; font-weight:600; color:#fdf8f1; margin-bottom:7px; }
+  .menu-card-desc { font-size:0.78rem; line-height:1.62; color:#9e7355; margin-bottom:14px; }
+  .menu-card-footer { display:flex; justify-content:space-between; align-items:center; }
+  .menu-card-price { font-family:'Cormorant Garamond',serif; font-size:1.12rem; color:var(--gold-light); font-style:italic; }
+  .menu-card-tag { font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold-light); background:rgba(212,169,106,0.14); padding:3px 9px; border-radius:20px; }
+
+  /* PARALLAX QUOTE */
+  .parallax-strip { height:420px; position:relative; overflow:hidden; }
+  .parallax-strip-bg { position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1600&auto=format&fit=crop&q=80') center/cover no-repeat; }
+  .parallax-strip-overlay { position:absolute; inset:0; background:rgba(12,6,3,0.72); display:flex; align-items:center; justify-content:center; }
+  .parallax-quote { font-family:'Playfair Display',serif; font-size:clamp(1.4rem,2.8vw,2.5rem); font-style:italic; font-weight:400; color:#fdf8f1; text-align:center; max-width:760px; padding:0 40px; line-height:1.56; }
+  .parallax-quote em { color:var(--gold-light); }
+
+  /* EXPERIENCE — light oat */
+  #experience { background:var(--oat); }
+  .experience-grid { display:grid; grid-template-columns:1fr 1fr; min-height:72vh; }
+  .exp-visual { position:relative; overflow:hidden; }
+  .exp-visual img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 8s ease; }
+  .exp-visual:hover img { transform:scale(1.04); }
+  .exp-content { padding:86px 74px; display:flex; flex-direction:column; justify-content:center; }
+  .exp-list { margin-top:40px; list-style:none; }
+  .exp-list li { display:flex; align-items:flex-start; gap:18px; padding:20px 0; border-bottom:1px solid rgba(139,94,60,0.14); opacity:0; transform:translateX(28px); transition:all 0.6s var(--transition); }
+  .exp-list li.visible { opacity:1; transform:translateX(0); }
+  .exp-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:600; color:rgba(184,137,78,0.28); line-height:1; min-width:36px; }
+  .exp-item-title { font-family:'Playfair Display',serif; font-size:1.03rem; color:var(--text-dark); margin-bottom:4px; }
+  .exp-item-desc { font-size:0.8rem; color:var(--text-mid); line-height:1.6; }
+
+  /* GALLERY — warm parchment */
+  #gallery { background:var(--parchment); padding:130px 60px; }
+  .gallery-header { display:flex; justify-content:space-between; align-items:flex-end; max-width:1250px; margin:0 auto 50px; }
+  .gallery-masonry { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:1250px; margin:0 auto; }
+  .gal-item { overflow:hidden; position:relative; cursor:pointer; border-radius:2px; }
+  .gal-item::after { content:''; position:absolute; inset:0; background:rgba(26,15,10,0); transition:background 0.4s; }
+  .gal-item:hover::after { background:rgba(26,15,10,0.4); }
+  .gal-item img { width:100%; height:100%; object-fit:cover; transition:transform 0.8s var(--transition); display:block; }
+  .gal-item:hover img { transform:scale(1.07); }
+  .gal-item.tall { grid-row:span 2; }
+  .gal-item.wide { grid-column:span 2; }
+  .gal-label { position:absolute; bottom:0; left:0; right:0; padding:28px 16px 14px; background:linear-gradient(to top,rgba(26,15,10,0.86),transparent); font-family:'Playfair Display',serif; font-size:0.86rem; font-style:italic; color:#fdf8f1; z-index:2; transform:translateY(100%); transition:transform 0.38s var(--transition); }
+  .gal-item:hover .gal-label { transform:translateY(0); }
+
+  /* HOURS — dark espresso */
+  #hours { background:var(--espresso); padding:130px 60px; }
+  .hours-inner { max-width:1040px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:86px; align-items:center; }
+  .hours-grid { list-style:none; margin-top:8px; }
+  .hours-grid li { display:flex; justify-content:space-between; padding:15px 0; border-bottom:1px solid rgba(212,169,106,0.1); font-size:0.84rem; letter-spacing:0.04em; color:#c4956a; }
+  .hours-grid li .day { color:#f0e6d3; font-weight:400; }
+  .hours-grid li .closed { color:#4a2c1a; font-style:italic; }
+  .hours-note { margin-top:24px; font-family:'Cormorant Garamond',serif; font-size:1rem; font-style:italic; color:#8b5e3c; line-height:1.7; }
+  .map-box { background:var(--dark-roast); border:1px solid rgba(212,169,106,0.12); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 40px; text-align:center; position:relative; overflow:hidden; border-radius:3px; }
+  .map-box::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 50%,rgba(212,169,106,0.08) 0%,transparent 65%); }
+  .map-icon-big { font-size:2.4rem; margin-bottom:14px; opacity:0.4; position:relative; }
+  .map-address { font-family:'Cormorant Garamond',serif; font-size:1.08rem; font-style:italic; color:#c4956a; line-height:1.7; margin-bottom:18px; position:relative; }
+  .map-link { font-size:0.66rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-light); text-decoration:none; border-bottom:1px solid rgba(212,169,106,0.32); padding-bottom:2px; transition:color 0.3s; position:relative; }
+
+  /* CONTACT — light oat */
+  #contact { background:var(--oat); padding:130px 60px; }
+  .contact-inner { max-width:1160px; margin:0 auto; display:grid; grid-template-columns:1fr 1.25fr; gap:86px; }
+  .contact-detail { display:flex; gap:16px; align-items:flex-start; margin-bottom:30px; }
+  .contact-icon { width:40px; height:40px; border:1px solid rgba(139,94,60,0.26); display:flex; align-items:center; justify-content:center; color:var(--gold); flex-shrink:0; font-size:0.95rem; background:var(--parchment); }
+  .contact-detail-label { font-size:0.6rem; letter-spacing:0.23em; text-transform:uppercase; color:var(--text-mid); margin-bottom:4px; }
+  .contact-detail-value { font-family:'Cormorant Garamond',serif; font-size:1.06rem; color:var(--text-dark); line-height:1.6; }
+  .contact-form { display:flex; flex-direction:column; gap:16px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-group label { font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-mid); }
+  .form-group input, .form-group textarea, .form-group select { background:var(--cream); border:1px solid rgba(139,94,60,0.2); padding:13px 16px; color:var(--text-dark); font-family:'Jost',sans-serif; font-size:0.84rem; font-weight:300; transition:border-color 0.3s; outline:none; resize:none; border-radius:2px; -webkit-appearance:none; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:var(--gold); }
+  .form-group select option { background:var(--cream); color:var(--text-dark); }
+  .form-submit { padding:15px 44px; background:var(--espresso); color:var(--gold-light); border:none; font-family:'Jost',sans-serif; font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:500; cursor:pointer; align-self:flex-start; position:relative; overflow:hidden; transition:color 0.4s; border-radius:2px; }
+  .form-submit::before { content:''; position:absolute; inset:0; background:var(--gold); transform:translateX(-100%); transition:transform 0.4s var(--transition); }
+  .form-submit:hover { color:var(--espresso); }
+  .form-submit:hover::before { transform:translateX(0); }
+  .form-submit span { position:relative; z-index:1; }
+
+  /* FOOTER */
+  footer { background:var(--dark-roast); border-top:1px solid rgba(212,169,106,0.12); padding:72px 60px 36px; }
+  .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:52px; margin-bottom:52px; }
+  .footer-brand-name { font-family:'Playfair Display',serif; font-size:1.65rem; font-weight:600; color:var(--gold-light); margin-bottom:13px; }
+  .footer-brand-name span { font-style:italic; font-weight:400; }
+  .footer-desc { font-family:'Cormorant Garamond',serif; font-size:0.98rem; font-weight:300; font-style:italic; line-height:1.8; color:#8b5e3c; margin-bottom:24px; }
+  .social-links { display:flex; gap:10px; }
+  .social-link { width:34px; height:34px; border:1px solid rgba(212,169,106,0.2); display:flex; align-items:center; justify-content:center; color:#8b5e3c; text-decoration:none; font-size:0.78rem; transition:all 0.3s; }
+  .social-link:hover { border-color:var(--gold-light); color:var(--gold-light); }
+  .footer-col-title { font-size:0.6rem; letter-spacing:0.23em; text-transform:uppercase; color:var(--gold-light); margin-bottom:20px; }
+  .footer-links { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .footer-links a { font-size:0.82rem; color:#8b5e3c; text-decoration:none; transition:color 0.3s; font-weight:300; }
+  .footer-links a:hover { color:#f0e6d3; }
+  .footer-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:34px; border-top:1px solid rgba(212,169,106,0.1); }
+  .footer-copy { font-size:0.72rem; color:#4a2c1a; letter-spacing:0.08em; }
+  .footer-tagline { font-family:'Cormorant Garamond',serif; font-size:0.88rem; font-style:italic; color:#8b5e3c; }
+
+  /* REVEALS */
+  .reveal { opacity:0; transform:translateY(34px); transition:opacity 0.72s var(--transition),transform 0.72s var(--transition); }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-left { opacity:0; transform:translateX(-34px); transition:opacity 0.72s var(--transition),transform 0.72s var(--transition); }
+  .reveal-left.visible { opacity:1; transform:translateX(0); }
+  .reveal-right { opacity:0; transform:translateX(34px); transition:opacity 0.72s var(--transition),transform 0.72s var(--transition); }
+  .reveal-right.visible { opacity:1; transform:translateX(0); }
+  .delay-1 { transition-delay:0.13s !important; }
+  .delay-2 { transition-delay:0.26s !important; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes marquee { to{transform:translateX(-50%)} }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3}50%{opacity:1} }
+  @keyframes spin { to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    .about-inner,.hours-inner,.contact-inner{grid-template-columns:1fr;gap:56px}
+    .about-visual{height:460px}
+    .experience-grid{grid-template-columns:1fr}
+    .exp-visual{height:52vh}
+    .exp-content{padding:66px 40px}
+    .footer-top{grid-template-columns:1fr 1fr}
+    .menu-panel.active{grid-template-columns:1fr 1fr}
+    .gallery-masonry{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:768px){
+    nav{padding:20px 22px}
+    nav.scrolled{padding:13px 22px}
+    .nav-links,.nav-cta{display:none}
+    .hamburger{display:flex}
+    #about,#menu,#gallery,#hours,#contact{padding:76px 22px}
+    .exp-content{padding:60px 22px}
+    .section-title{font-size:1.85rem}
+    .about-stats{grid-template-columns:repeat(2,1fr)}
+    .menu-panel.active{grid-template-columns:1fr}
+    .gallery-masonry{grid-template-columns:repeat(2,1fr)}
+    .gal-item.wide{grid-column:span 1}
+    .footer-top{grid-template-columns:1fr;gap:32px}
+    .footer-bottom{flex-direction:column;gap:8px;text-align:center}
+    footer{padding:52px 22px 26px}
+    .form-row{grid-template-columns:1fr}
+    .hero-title{font-size:2.7rem}
+    .parallax-strip{height:300px}
+    .gallery-header{flex-direction:column;align-items:flex-start;gap:14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+  <a href="#hero" onclick="closeMobileNav()">Home</a>
+  <a href="#about" onclick="closeMobileNav()">About</a>
+  <a href="#menu" onclick="closeMobileNav()">Menu</a>
+  <a href="#gallery" onclick="closeMobileNav()">Gallery</a>
+  <a href="#hours" onclick="closeMobileNav()">Visit</a>
+  <a href="#contact" onclick="closeMobileNav()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Orchard <span>Coffee</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#hours">Visit</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Order Now</a>
+  <div class="hamburger" onclick="openMobileNav()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- ══ HERO (dark) ══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Waynesville, North Carolina · Blue Ridge Mountains</div>
+    <h1 class="hero-title">Where Every<br><em>Cup Tells</em><br>a Story</h1>
+    <p class="hero-subtitle">Specialty coffee, scratch-made baked goods &amp; a warm mountain welcome</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary"><span>Explore Menu</span></a>
+      <a href="#about" class="btn-ghost">Our Story <svg width="17" height="10" viewBox="0 0 17 10" fill="none"><path d="M0 5H15M10.5 1L15 5L10.5 9" stroke="currentColor" stroke-width="1.2"/></svg></a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Specialty Coffee <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Scratch-Made Baked Goods <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Mountain Mornings <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Open 7am–5pm <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Waynesville, NC <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Single Origin Beans <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Cozy Atmosphere <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Fresh Breakfast Daily <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Specialty Coffee <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Scratch-Made Baked Goods <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Mountain Mornings <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Open 7am–5pm <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Waynesville, NC <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Single Origin Beans <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Cozy Atmosphere <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Fresh Breakfast Daily <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- ══ ABOUT (light parchment) ══ -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal-left">
+      <div class="about-img-main">
+        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=900&auto=format&fit=crop&q=80" alt="Barista crafting coffee" loading="lazy">
+      </div>
+      <div class="about-img-accent">
+        <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=500&auto=format&fit=crop&q=80" alt="Coffee shop interior" loading="lazy">
+      </div>
+      <div class="about-badge"><div class="about-badge-text">Since<br>Day One<br>★ NC ★</div></div>
+    </div>
+    <div class="reveal-right">
+      <div class="section-label">Our Story</div>
+      <h2 class="section-title">Rooted in the<br><em>Blue Ridge Mountains</em></h2>
+      <p class="section-text">Nestled in the heart of Waynesville, North Carolina, Orchard Coffee is more than a café — it's a gathering place where mountain heritage meets artisan craft. We believe every morning deserves something extraordinary.</p>
+      <p class="section-text">From our carefully sourced single-origin beans to our daily scratch-made pastries, every item is crafted with intention, love, and deep respect for the slow, deliberate art of good food and coffee.</p>
+      <div class="about-stats">
+        <div><div class="stat-num">7am</div><div class="stat-label">We Open Daily</div></div>
+        <div><div class="stat-num">100%</div><div class="stat-label">Scratch Made</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-label">Good Mornings</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MENU (dark roast) ══ -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div class="section-label light" style="justify-content:center;"><span style="width:26px;height:1px;background:var(--gold-light);display:block;"></span>Our Menu</div>
+    <h2 class="section-title on-dark">Crafted with <em>Purpose</em></h2>
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;color:#6b4226;font-size:1rem;">Every item thoughtfully prepared, never rushed</p>
+  </div>
+  <div class="menu-tabs">
+    <button class="menu-tab active" onclick="switchTab('espresso',this)">Espresso</button>
+    <button class="menu-tab"        onclick="switchTab('brew',this)">Brew Bar</button>
+    <button class="menu-tab"        onclick="switchTab('food',this)">Food</button>
+    <button class="menu-tab"        onclick="switchTab('baked',this)">Baked Goods</button>
+  </div>
+
+  <!-- ESPRESSO -->
+  <div id="tab-espresso" class="menu-panel active">
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&auto=format&fit=crop&q=80" alt="Espresso" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Classic Espresso</div><div class="menu-card-desc">Double shot of our house blend — bright, chocolatey, with a velvety golden crema.</div><div class="menu-card-footer"><span class="menu-card-price">$3.50</span><span class="menu-card-tag">Signature</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1485808191679-5f86510bd9d4?w=500&auto=format&fit=crop&q=80" alt="Cortado" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Cortado</div><div class="menu-card-desc">Equal parts espresso and warm steamed milk — a perfectly balanced Spanish classic.</div><div class="menu-card-footer"><span class="menu-card-price">$4.25</span><span class="menu-card-tag">Popular</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500&auto=format&fit=crop&q=80" alt="Latte" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Lavender Latte</div><div class="menu-card-desc">House-made lavender syrup, smooth espresso and silky oat milk. A café signature.</div><div class="menu-card-footer"><span class="menu-card-price">$5.75</span><span class="menu-card-tag">Fan Fave</span></div></div></div>
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&auto=format&fit=crop&q=80" alt="Cappuccino" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Maple Cappuccino</div><div class="menu-card-desc">Dry cappuccino foam kissed with local mountain maple syrup and cinnamon dust.</div><div class="menu-card-footer"><span class="menu-card-price">$5.25</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500&auto=format&fit=crop&q=80" alt="Mocha" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Mocha</div><div class="menu-card-desc">Rich dark chocolate blended with espresso and velvety steamed milk of your choice.</div><div class="menu-card-footer"><span class="menu-card-price">$5.50</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&auto=format&fit=crop&q=80" alt="Iced Latte" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Iced Orchard Latte</div><div class="menu-card-desc">Our signature cold latte with honey and caramel, served over large ice cubes.</div><div class="menu-card-footer"><span class="menu-card-price">$6.00</span><span class="menu-card-tag">Seasonal</span></div></div></div>
+  </div>
+
+  <!-- BREW BAR -->
+  <div id="tab-brew" class="menu-panel">
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&auto=format&fit=crop&q=80" alt="Pour Over" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Pour Over</div><div class="menu-card-desc">Single-origin beans brewed to order. Ask your barista about today's featured origin.</div><div class="menu-card-footer"><span class="menu-card-price">$6.50</span><span class="menu-card-tag">Single Origin</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1545665277-5937489579f2?w=500&auto=format&fit=crop&q=80" alt="Cold Brew" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Cold Brew</div><div class="menu-card-desc">18-hour slow-steeped concentrate — smooth, bold, and endlessly refreshing.</div><div class="menu-card-footer"><span class="menu-card-price">$5.50</span><span class="menu-card-tag">Popular</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80" alt="Aeropress" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Aeropress</div><div class="menu-card-desc">Concentrated, full-bodied, low acid. Clean, bright, wonderfully complex.</div><div class="menu-card-footer"><span class="menu-card-price">$5.75</span></div></div></div>
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500&auto=format&fit=crop&q=80" alt="Drip" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Drip Coffee</div><div class="menu-card-desc">Our rotating house blend, brewed fresh every hour. Free refills while you stay.</div><div class="menu-card-footer"><span class="menu-card-price">$3.00</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop&q=80" alt="Matcha" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Matcha Latte</div><div class="menu-card-desc">Ceremonial-grade Japanese matcha whisked with steamed oat or whole milk.</div><div class="menu-card-footer"><span class="menu-card-price">$5.75</span><span class="menu-card-tag">Non-Coffee</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1587080413959-06b859fb107d?w=500&auto=format&fit=crop&q=80" alt="Nitro" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Nitro Cold Brew</div><div class="menu-card-desc">Cold brew infused with nitrogen for a creamy, cascading texture and rich finish.</div><div class="menu-card-footer"><span class="menu-card-price">$6.50</span><span class="menu-card-tag">Specialty</span></div></div></div>
+  </div>
+
+  <!-- FOOD -->
+  <div id="tab-food" class="menu-panel">
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=500&auto=format&fit=crop&q=80" alt="Egg Sandwich" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Egg Sandwich</div><div class="menu-card-desc">Farm-fresh eggs, sharp cheddar, house aioli on a toasted brioche bun.</div><div class="menu-card-footer"><span class="menu-card-price">$8.50</span><span class="menu-card-tag">Breakfast</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1541519227354-08fa5d50c820?w=500&auto=format&fit=crop&q=80" alt="Avocado Toast" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Avocado Toast</div><div class="menu-card-desc">House sourdough, smashed avocado, poached egg, everything seasoning and micro greens.</div><div class="menu-card-footer"><span class="menu-card-price">$11.00</span><span class="menu-card-tag">Popular</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=500&auto=format&fit=crop&q=80" alt="Waffles" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Buttermilk Waffles</div><div class="menu-card-desc">Crispy outside, fluffy inside — local honey, seasonal berries and whipped cream.</div><div class="menu-card-footer"><span class="menu-card-price">$12.00</span></div></div></div>
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&auto=format&fit=crop&q=80" alt="Grain Bowl" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Grain Bowl</div><div class="menu-card-desc">Farro, roasted sweet potato, kale, poached egg, tahini dressing and toasted seeds.</div><div class="menu-card-footer"><span class="menu-card-price">$13.50</span><span class="menu-card-tag">Healthy</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&auto=format&fit=crop&q=80" alt="Pancakes" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Ricotta Pancakes</div><div class="menu-card-desc">Cloud-like pancakes with lemon ricotta, blueberry compote and maple syrup.</div><div class="menu-card-footer"><span class="menu-card-price">$12.50</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500&auto=format&fit=crop&q=80" alt="Burrito" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Breakfast Burrito</div><div class="menu-card-desc">Scrambled eggs, black beans, roasted peppers, cheddar and salsa verde.</div><div class="menu-card-footer"><span class="menu-card-price">$10.50</span></div></div></div>
+  </div>
+
+  <!-- BAKED -->
+  <div id="tab-baked" class="menu-panel">
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&auto=format&fit=crop&q=80" alt="Croissant" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Butter Croissant</div><div class="menu-card-desc">72-hour laminated dough, all-butter, shatteringly crisp layers. Fresh every morning.</div><div class="menu-card-footer"><span class="menu-card-price">$4.50</span><span class="menu-card-tag">Daily Fresh</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&auto=format&fit=crop&q=80" alt="Lemon Loaf" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Lemon Poppyseed Loaf</div><div class="menu-card-desc">Tender crumb with bright lemon zest, poppyseed and a glossy lemon glaze.</div><div class="menu-card-footer"><span class="menu-card-price">$4.25</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1604881988758-f76ad2f7aac1?w=500&auto=format&fit=crop&q=80" alt="Morning Bun" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Cardamom Morning Bun</div><div class="menu-card-desc">Buttery swirl with cardamom, orange zest and cane sugar — warm and fragrant.</div><div class="menu-card-footer"><span class="menu-card-price">$4.75</span><span class="menu-card-tag">Fan Fave</span></div></div></div>
+    <div class="menu-card reveal"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=500&auto=format&fit=crop&q=80" alt="Scone" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Blueberry Scone</div><div class="menu-card-desc">Wild blueberries in a tender, barely-sweet scone with a vanilla glaze drizzle.</div><div class="menu-card-footer"><span class="menu-card-price">$4.00</span></div></div></div>
+    <div class="menu-card reveal delay-1"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=500&auto=format&fit=crop&q=80" alt="Cookie" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Brown Butter Cookie</div><div class="menu-card-desc">Nutty brown butter, sea salt flakes, dark chocolate chunks. Crispy edge, chewy center.</div><div class="menu-card-footer"><span class="menu-card-price">$3.75</span><span class="menu-card-tag">Popular</span></div></div></div>
+    <div class="menu-card reveal delay-2"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=80" alt="Cake" loading="lazy"><div class="menu-card-img-overlay"></div></div><div class="menu-card-body"><div class="menu-card-name">Seasonal Cake Slice</div><div class="menu-card-desc">Our rotating seasonal cake changes weekly — ask your barista what today's flavour is.</div><div class="menu-card-footer"><span class="menu-card-price">$6.00</span><span class="menu-card-tag">Rotating</span></div></div></div>
+  </div>
+</section>
+
+<!-- PARALLAX QUOTE -->
+<div class="parallax-strip">
+  <div class="parallax-strip-bg"></div>
+  <div class="parallax-strip-overlay">
+    <blockquote class="parallax-quote reveal">"Coffee is not just a drink — it's a <em>pause</em>,<br>a breath, a moment <em>entirely yours</em>."</blockquote>
+  </div>
+</div>
+
+<!-- ══ EXPERIENCE (light oat) ══ -->
+<section id="experience">
+  <div class="experience-grid">
+    <div class="exp-visual">
+      <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?w=900&auto=format&fit=crop&q=80" alt="Coffee craft" loading="lazy">
+    </div>
+    <div class="exp-content">
+      <div class="section-label">The Orchard Way</div>
+      <h2 class="section-title">Why We're<br><em>Different</em></h2>
+      <p class="section-text">We don't do shortcuts. Everything here — the coffee, the food, the experience — is made with full presence and real craft.</p>
+      <ul class="exp-list">
+        <li><span class="exp-num">01</span><div><div class="exp-item-title">Single-Origin, Always</div><div class="exp-item-desc">We source from specific farms we know and trust, celebrating the terroir of each origin.</div></div></li>
+        <li><span class="exp-num">02</span><div><div class="exp-item-title">Scratch Kitchen, Every Day</div><div class="exp-item-desc">Nothing premixed, no shortcuts. Our bakers arrive at 4am so you get fresh, every single day.</div></div></li>
+        <li><span class="exp-num">03</span><div><div class="exp-item-title">Mountain Community</div><div class="exp-item-desc">We support local farmers, use seasonal ingredients, and reinvest in Waynesville.</div></div></li>
+        <li><span class="exp-num">04</span><div><div class="exp-item-title">Unhurried Service</div><div class="exp-item-desc">We're not a drive-through. We're a destination. Settle in, stay a while — you deserve it.</div></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALLERY (parchment) ══ -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <div class="section-label">Gallery</div>
+      <h2 class="section-title">A Glimpse of <em>Orchard</em></h2>
+    </div>
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--text-mid);font-size:1.06rem;max-width:265px;text-align:right;line-height:1.7;">Every corner tells a story of craft and care</p>
+  </div>
+  <div class="gallery-masonry">
+    <div class="gal-item tall" style="height:420px;"><img src="https://images.unsplash.com/photo-1504630083234-14187a9df0f5?w=600&auto=format&fit=crop&q=80" alt="Latte art" loading="lazy"><div class="gal-label">Morning Pour</div></div>
+    <div class="gal-item" style="height:205px;"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&auto=format&fit=crop&q=80" alt="Pastries" loading="lazy"><div class="gal-label">Fresh Pastries</div></div>
+    <div class="gal-item wide" style="height:205px;"><img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80" alt="Café interior" loading="lazy"><div class="gal-label">Our Café</div></div>
+    <div class="gal-item" style="height:205px;"><img src="https://images.unsplash.com/photo-1521302200778-33500795e128?w=500&auto=format&fit=crop&q=80" alt="Coffee beans" loading="lazy"><div class="gal-label">Origin Beans</div></div>
+    <div class="gal-item wide" style="height:205px;"><img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&auto=format&fit=crop&q=80" alt="Barista" loading="lazy"><div class="gal-label">Our Baristas</div></div>
+    <div class="gal-item tall" style="height:420px;"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80" alt="Cake" loading="lazy"><div class="gal-label">Seasonal Sweets</div></div>
+    <div class="gal-item" style="height:205px;"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&auto=format&fit=crop&q=80" alt="Iced drinks" loading="lazy"><div class="gal-label">Cold Drinks</div></div>
+  </div>
+</section>
+
+<!-- ══ HOURS (dark espresso) ══ -->
+<section id="hours">
+  <div class="hours-inner">
+    <div class="reveal-left">
+      <div class="section-label light">Come See Us</div>
+      <h2 class="section-title on-dark">Hours &amp;<br><em>Location</em></h2>
+      <ul class="hours-grid">
+        <li><span class="day">Monday</span><span>7:00 am – 5:00 pm</span></li>
+        <li><span class="day">Tuesday</span><span>7:00 am – 5:00 pm</span></li>
+        <li><span class="day">Wednesday</span><span class="closed">Closed</span></li>
+        <li><span class="day">Thursday</span><span>7:00 am – 5:00 pm</span></li>
+        <li><span class="day">Friday</span><span>7:00 am – 5:00 pm</span></li>
+        <li><span class="day">Saturday</span><span>7:00 am – 5:00 pm</span></li>
+        <li><span class="day">Sunday</span><span>7:00 am – 5:00 pm</span></li>
+      </ul>
+      <p class="hours-note">We close Wednesdays so our team can rest, recharge, and create something new for the rest of your week.</p>
+    </div>
+    <div class="map-box reveal-right">
+      <div class="map-icon-big">📍</div>
+      <div class="map-address">Orchard Coffee<br>Waynesville, NC 28786<br>Blue Ridge Mountains</div>
+      <a href="https://maps.google.com/?q=Orchard+Coffee+Waynesville+NC" target="_blank" class="map-link">Get Directions →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT (light oat) ══ -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal-left">
+      <div class="section-label">Say Hello</div>
+      <h2 class="section-title">Get in <em>Touch</em></h2>
+      <p class="section-text" style="margin-bottom:42px;">Whether it's a private event, wholesale inquiry or just wanting to say hello — we'd love to hear from you.</p>
+      <div class="contact-detail"><div class="contact-icon">📍</div><div><div class="contact-detail-label">Address</div><div class="contact-detail-value">Waynesville, NC 28786<br>Blue Ridge Mountains</div></div></div>
+      <div class="contact-detail"><div class="contact-icon">🕐</div><div><div class="contact-detail-label">Hours</div><div class="contact-detail-value">Mon–Tue, Thu–Sun: 7am–5pm<br>Wednesday: Closed</div></div></div>
+      <div class="contact-detail"><div class="contact-icon">📱</div><div><div class="contact-detail-label">Follow Along</div><div class="contact-detail-value">@orchardcoffee</div></div></div>
+    </div>
+    <div class="contact-form reveal-right">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Your first name"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Your last name"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Subject</label><select><option value="">Select a topic...</option><option>General Inquiry</option><option>Private Event</option><option>Wholesale Coffee</option><option>Catering</option><option>Feedback</option><option>Careers</option></select></div>
+      <div class="form-group"><label>Message</label><textarea rows="5" placeholder="Tell us how we can help..."></textarea></div>
+      <button class="form-submit"><span>Send Message</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">Orchard <span>Coffee</span></div>
+      <p class="footer-desc">Specialty coffee, scratch-made baked goods, and warm mountain hospitality in Waynesville, North Carolina.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">fb</a>
+        <a href="#" class="social-link">yt</a>
+      </div>
+    </div>
+    <div><div class="footer-col-title">Explore</div><ul class="footer-links"><li><a href="#about">About Us</a></li><li><a href="#menu">Menu</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#experience">Our Values</a></li></ul></div>
+    <div><div class="footer-col-title">Visit</div><ul class="footer-links"><li><a href="#hours">Hours & Location</a></li><li><a href="#contact">Contact</a></li><li><a href="#">Private Events</a></li><li><a href="#">Wholesale</a></li></ul></div>
+    <div><div class="footer-col-title">Hours</div><ul class="footer-links"><li><a href="#">Mon–Tue: 7am–5pm</a></li><li><a href="#" style="color:#2d1a10">Wednesday: Closed</a></li><li><a href="#">Thu–Fri: 7am–5pm</a></li><li><a href="#">Sat–Sun: 7am–5pm</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Orchard Coffee · Waynesville, NC · All rights reserved</div>
+    <div class="footer-tagline">Good coffee changes your morning. Great coffee changes your day.</div>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('cursorFollower');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left   = e.clientX - 4  + 'px';
+    cursor.style.top    = e.clientY - 4  + 'px';
+    follower.style.left = e.clientX - 18 + 'px';
+    follower.style.top  = e.clientY - 18 + 'px';
+  });
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Mobile nav
+  function openMobileNav()  { document.getElementById('mobileNav').classList.add('open'); }
+  function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+
+  // Scroll reveals
+  const obs = new IntersectionObserver(entries =>
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.1 }
+  );
+  document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => obs.observe(el));
+
+  // Experience items
+  const expList = document.querySelector('.exp-list');
+  if (expList) {
+    new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting)
+          e.target.querySelectorAll('li').forEach((li,i) => setTimeout(() => li.classList.add('visible'), i*130));
+      });
+    }, { threshold:0.12 }).observe(expList);
+  }
+
+  // Menu tabs
+  function switchTab(id, btn) {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById('tab-' + id);
+    panel.classList.add('active');
+    panel.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => {
+      el.classList.remove('visible');
+      setTimeout(() => el.classList.add('visible'), 60);
+    });
+  }
+
+  // Form
+  document.querySelector('.form-submit').addEventListener('click', function() {
+    const s = this.querySelector('span');
+    s.textContent = '✓ Message Sent!';
+    setTimeout(() => s.textContent = 'Send Message', 3000);
+  });
+
+  // Parallax
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const hb = document.querySelector('.hero-bg');
+    if (hb) hb.style.transform = `translateY(${y * 0.28}px)`;
+    const pb = document.querySelector('.parallax-strip-bg');
+    if (pb) {
+      const r = pb.parentElement.getBoundingClientRect();
+      pb.style.transform = `translateY(${-r.top * 0.16}px)`;
+    }
+  });
+</script>
+</body>
+</html>
